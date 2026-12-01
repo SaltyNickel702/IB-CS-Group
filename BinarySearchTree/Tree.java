@@ -3,20 +3,17 @@ public class Tree {
 	
 	void add(BinNode node)
 	{
+		int ID = node.ID;
+		BinNode curNode = first;
 		while (true)
 		{
 			
 		}
 	}
-
 	Value request (int ID){
-		return null;
-	}
-
-	void save (String rel) {
 
 	}
-	void load (String rel) {
-		
-	}
+
+	void save (String rel);
+	void load (String rel);
 }
