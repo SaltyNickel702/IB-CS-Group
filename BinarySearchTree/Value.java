@@ -1,7 +1,7 @@
 public class Value {
-	Value (String n)
+	Value (String name)
 	{
-		name = n;
+		this.name = name;
 	}
 	String name;
 }

@@ -8,14 +8,43 @@ public class Tree {
 	
 	void add(BinNode node)
 	{
+		int ID = node.ID;
+		BinNode curNode = first;
 		while (true)
 		{
-			
+			if (curNode.ID < ID)
+			{
+				if (curNode.right == null)
+				{
+					curNode.right = node;
+					return;
+				}
+				curNode = curNode.right;
+			} else if (curNode.ID < ID)
+			{
+				if (curNode.left == null)
+				{
+					curNode.left = node;
+					return;
+				}
+				curNode = curNode.left;
+			} else return;
 		}
 	}
-
 	Value request (int ID){
-		return null;
+		BinNode node = first;
+		while (true)
+		{
+			if (node.ID < ID)
+			{
+				if (node.right == null) return new Value("");
+				node = node.right;
+			} else if (node.ID > ID)
+			{
+				if (node.left == null) return new Value("");
+				node = node.left;
+			} else return node.val;
+		}
 	}
 
 	void save (String rel) {
