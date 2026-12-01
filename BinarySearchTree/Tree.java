@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class Tree {
 	BinNode first;
@@ -46,14 +48,19 @@ public class Tree {
 		}
 	}
 
-	void save (String rel) {
-
-	}
 	void load (String fileName) {
 		try {
             String content = Files.readString(Path.of(fileName));
-            System.out.println(content);
-        } catch (IOException e) {
+			ArrayList<String> entries = new ArrayList<>(Arrays.asList(content.split("\n")));
+			for (String e : entries) {
+				ArrayList<String> pair = new ArrayList<>(Arrays.asList(e.split(",")));
+				try {
+					int ID = Integer.parseInt(pair.get(0));
+					String name = pair.get(1);
+				} catch (NumberFormatException e) {
+				}
+			}
+		} catch (IOException e) {
             e.printStackTrace();
         }
 	}
