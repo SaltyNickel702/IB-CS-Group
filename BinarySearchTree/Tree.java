@@ -7,17 +7,39 @@ public class Tree {
 		BinNode curNode = first;
 		while (true)
 		{
-			if (curNode.ID < ID) {
-				if (curNode.right == null) {
+			if (curNode.ID < ID)
+			{
+				if (curNode.right == null)
+				{
 					curNode.right = node;
 					return;
 				}
-				if 
-			}
+				curNode = curNode.right;
+			} else if (curNode.ID < ID)
+			{
+				if (curNode.left == null)
+				{
+					curNode.left = node;
+					return;
+				}
+				curNode = curNode.left;
+			} else return;
 		}
 	}
 	Value request (int ID){
-
+		BinNode node = first;
+		while (true)
+		{
+			if (node.ID < ID)
+			{
+				if (node.right == null) return new Value("");
+				node = node.right;
+			} else if (node.ID > ID)
+			{
+				if (node.left == null) return new Value("");
+				node = node.left;
+			} else return node.val;
+		}
 	}
 
 	void save (String rel);
