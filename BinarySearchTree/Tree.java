@@ -6,12 +6,17 @@ public class Tree {
 		while (true)
 		{
 			
-		};
-	};
+		}
+	}
+
 	Value request (int ID){
+		return null;
+	}
 
-	};
+	void save (String rel) {
 
-	void save (String rel);
-	void load (String rel);
+	}
+	void load (String rel) {
+		
+	}
 }
