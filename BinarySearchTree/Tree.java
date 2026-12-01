@@ -9,7 +9,11 @@ public class Tree {
 	
 	void put(BinNode node) { // Would have been cleaner if recursive per node
 		int ID = node.ID;
-		if (first == null) first = node;
+		if (first == null)
+		{
+			first = node;
+			return;
+		}
 		BinNode curNode = first;
 		while (true) {
 			if (curNode.ID < ID)
@@ -17,6 +21,7 @@ public class Tree {
 				if (curNode.right == null)
 				{
 					curNode.right = node;
+					System.out.println("Right: " + ID);
 					return;
 				}
 				curNode = curNode.right;
@@ -25,6 +30,8 @@ public class Tree {
 				if (curNode.left == null)
 				{
 					curNode.left = node;
+					System.out.println("Left: " + ID);
+
 					return;
 				}
 				curNode = curNode.left;
