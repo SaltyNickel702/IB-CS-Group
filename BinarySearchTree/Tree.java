@@ -1,3 +1,8 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.io.IOException;
+
 public class Tree {
 	BinNode first;
 	
@@ -16,7 +21,12 @@ public class Tree {
 	void save (String rel) {
 
 	}
-	void load (String rel) {
-		
+	void load (String fileName) {
+		try {
+            String content = Files.readString(Path.of(fileName));
+            System.out.println(content);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 	}
 }
