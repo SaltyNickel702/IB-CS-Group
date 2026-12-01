@@ -68,9 +68,6 @@ public class Tree {
 		}
 	}
 
-	void save (String rel) {
-
-	}
 	void load (String fileName) {
 		try {
             String content = Files.readString(Path.of(fileName));
