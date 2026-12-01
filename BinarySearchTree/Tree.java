@@ -7,7 +7,13 @@ public class Tree {
 		BinNode curNode = first;
 		while (true)
 		{
-			
+			if (curNode.ID < ID) {
+				if (curNode.right == null) {
+					curNode.right = node;
+					return;
+				}
+				if 
+			}
 		}
 	}
 	Value request (int ID){

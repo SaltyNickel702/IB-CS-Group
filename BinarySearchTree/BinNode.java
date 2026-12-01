@@ -4,8 +4,8 @@ public class BinNode {
 		this.ID = ID;
 		this.val = val;
 	}
-	int ID;
-	Value val;
-	BinNode left;
-	BinNode right;
+	public int ID;
+	public Value val;
+	public BinNode left;
+	public BinNode right;
 }
