@@ -1,12 +1,11 @@
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.io.IOException;
 
 public class Tree {
 	BinNode first;
 	
-	void add(BinNode node)
+	void add(BinNode node) // Would have been cleaner if recursive per node
 	{
 		int ID = node.ID;
 		BinNode curNode = first;
