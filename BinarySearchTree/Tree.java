@@ -59,6 +59,8 @@ public class Tree {
 					String name = pair.get(1);
 
 					Value v = new Value(name);
+					BinNode b = new BinNode(ID,v);
+					this.add(b);
 				} catch (NumberFormatException err) {
 				}
 			}
