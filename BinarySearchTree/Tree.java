@@ -9,6 +9,7 @@ public class Tree {
 	
 	void put(BinNode node) { // Would have been cleaner if recursive per node
 		int ID = node.ID;
+		if (first == null) first = node;
 		BinNode curNode = first;
 		while (true) {
 			if (curNode.ID < ID)
