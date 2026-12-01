@@ -57,7 +57,9 @@ public class Tree {
 				try {
 					int ID = Integer.parseInt(pair.get(0));
 					String name = pair.get(1);
-				} catch (NumberFormatException e) {
+
+					Value v = new Value(name);
+				} catch (NumberFormatException err) {
 				}
 			}
 		} catch (IOException e) {
