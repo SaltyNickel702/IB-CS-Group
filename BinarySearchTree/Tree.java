@@ -21,16 +21,16 @@ public class Tree {
 				if (curNode.right == null)
 				{
 					curNode.right = node;
-					System.out.println("Right: " + ID);
+					//System.out.println("Right: " + ID);
 					return;
 				}
 				curNode = curNode.right;
-			} else if (curNode.ID < ID)
+			} else if (curNode.ID > ID)
 			{
 				if (curNode.left == null)
 				{
 					curNode.left = node;
-					System.out.println("Left: " + ID);
+					//System.out.println("Left: " + ID);
 
 					return;
 				}
@@ -40,6 +40,7 @@ public class Tree {
 	}
 	Value get (int ID){
 		BinNode node = first;
+		if (node == null) return new Value("");
 		while (true)
 		{
 			if (node.ID < ID)
@@ -57,23 +58,37 @@ public class Tree {
 	void delete (int ID) {
 		BinNode node = first;
 		BinNode previousNode = null;
-		while (true)
+		// Find the node and its parent
+		while (node != null && node.ID != ID)
 		{
-			if (node.ID < ID)
+			previousNode = node;
+			node = (node.ID < ID) ? node.right : node.left;
+		}
+		if (node == null) return; // not found
+
+		// The left child takes the deleted node's spot.
+		// If there is no left child, the right child takes the spot instead.
+		BinNode replacement;
+		if (node.left == null)
+		{
+			replacement = node.right;
+		} else {
+			replacement = node.left;
+			// Every ID on the right side is bigger than every ID on the left side,
+			// so the whole right subtree hangs off the largest node on the left
+			// (keep going right until there is no right child).
+			if (node.right != null)
 			{
-				if (node.right == null) return;
-				previousNode = node;
-				node = node.right;
-			} else if (node.ID > ID)
-			{
-				if (node.left == null) return;
-				previousNode = node;
-				node = node.left;
-			} else {
-				previousNode.left = node.left;
-				this.put(node.right);
+				BinNode largest = node.left;
+				while (largest.right != null) largest = largest.right;
+				largest.right = node.right;
 			}
 		}
+
+		// Connect the replacement to the deleted node's parent
+		if (previousNode == null) first = replacement;
+		else if (previousNode.left == node) previousNode.left = replacement;
+		else previousNode.right = replacement;
 	}
 
 	void load (String fileName) {
@@ -83,8 +98,9 @@ public class Tree {
 			for (String e : entries) {
 				ArrayList<String> pair = new ArrayList<>(Arrays.asList(e.split(",")));
 				try {
-					int ID = Integer.parseInt(pair.get(0));
-					String name = pair.get(1);
+					if (pair.size() < 2) continue; // skip blank/malformed lines
+					int ID = Integer.parseInt(pair.get(0).trim());
+					String name = pair.get(1).trim(); // trim also strips Windows "\r"
 
 					Value v = new Value(name);
 					BinNode b = new BinNode(ID,v);
@@ -93,7 +109,7 @@ public class Tree {
 				}
 			}
 		} catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Could not read " + fileName + ": " + e.getMessage());
         }
 	}
 }
