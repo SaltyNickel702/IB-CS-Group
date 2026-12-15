@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <sstream>
 
 using namespace std;
 
@@ -92,6 +93,7 @@ struct Grid {
 			}
 		}
 	}
+	Grid () : Grid(Vec3(0,0,0), static_cast<T>(0)) {};
 
 	Vec3 dim() { return Vec3(g.size(),g.at(0).size(),g.at(0).at(0).size()); };
 
@@ -155,10 +157,34 @@ struct Grid {
 };
 
 struct Space {
+	Space(string inp) {
+		vector<string> lines;
+		stringstream ss(inp);
+		string line;
+
+		while (getline(ss, line)) {
+			if (!line.empty() && line.back() == '\r') line.pop_back();
+			if (!line.empty()) lines.push_back(line);
+		}
+
+		if (lines.empty()) return;
+
+		int height = lines.size();
+		int width = lines[0].size();
+		spc = Grid<bool>(Vec3(width, height, 1), false);
+
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				spc.set(Vec3(x, y, 0), lines[y][x] == '#');
+			}
+		}
+	}
+	
 	bool get(Vec3 p) {
-		if (p.z < 0) p.z*=-1;
 		Vec3 dim = spc.dim();
-		if (p.x < dim.x && p.y < dim.y && p.z < dim.z) return spc.get(p);
+		if (p.x >= 0 && p.y >= 0 && p.z >= 0 && p.x < dim.x && p.y < dim.y && p.z < dim.z) {
+			return spc.get(p);
+		}
 		return false;
 	}
 
@@ -203,9 +229,9 @@ struct Space {
 
 		Grid<bool> newSpc(dimNew, false);
 
-		for (int x = 0; x < dimOld.x; x++) {
-			for (int y = 0; y < dimOld.y; y++) {
-				for (int z = 0; z < dimOld.z; z++) {
+		for (int x = -1; x <= dimOld.x; x++) {
+			for (int y = -1; y <= dimOld.y; y++) {
+				for (int z = -1; z <= dimOld.z; z++) {
 					int sum = 0;
 					Vec3 p(x,y,z);
 					for (Vec3 v : checks) {
@@ -226,7 +252,46 @@ struct Space {
 		spc = newSpc;
 	}
 
+	vector<string> output () {
+		Vec3 dim = spc.dim();
+
+		vector<string> v;
+
+		for (int z = 0; z < dim.z; z++) {
+			string s;
+			for (int y = 0; y < dim.y; y++) {
+				for (int x = 0; x < dim.x; x++) {
+					s.append((get(Vec3(x,y,z)) ? "#" : "."));
+				}
+				s.append("\n");
+			}
+			v.push_back(s);
+		}
+
+		return v;
+	}
+
 	private:
 		Grid<bool> spc;
 };
 
+int main () {
+	Space s(R"(.#.
+..#
+###)");
+
+	for (string s : s.output()) cout << s << endl;
+	cout << endl;
+
+	s.iterate();
+	for (string s : s.output()) cout << s << endl;
+	cout << endl;
+
+	s.iterate();
+	for (string s : s.output()) cout << s << endl;
+	cout << endl;
+	
+
+
+	return 0;
+}
