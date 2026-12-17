@@ -1,25 +1,28 @@
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.PerspectiveCamera;
 import javafx.scene.PointLight;
 import javafx.scene.Scene;
 import javafx.scene.SceneAntialiasing;
+import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
 import javafx.scene.shape.Box;
 import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 public class Main extends Application {
-    public static int gridSize = 7;
-    public static boolean[][][] grid = new boolean[gridSize][gridSize][gridSize];
+    public static int sizeX = 7;
+    public static int sizeY = 7;
+    public static int sizeZ = 7;
+
+    public static boolean[][][] grid = new boolean[sizeX][sizeY][sizeZ];
     public static boolean[][][] nextGrid;
+    private int currentStep = 0;
 
     private final Group worldGroup = new Group();
     private final Group cellsGroup = new Group();
+    private PerspectiveCamera camera;
     private static final double CELL_SIZE = 35.0;
     private static final double SPACING = 42.0;
 
@@ -49,45 +52,58 @@ public class Main extends Application {
         Scene scene = new Scene(worldGroup, 800, 600, true, SceneAntialiasing.BALANCED);
         scene.setFill(Color.rgb(25, 28, 36));
 
-        PerspectiveCamera camera = new PerspectiveCamera(true);
-        camera.setTranslateZ(-650);
+        camera = new PerspectiveCamera(true);
         camera.setNearClip(0.1);
-        camera.setFarClip(2000.0);
+        camera.setFarClip(5000.0);
         scene.setCamera(camera);
 
         initMouseControl(scene);
 
         renderGrid();
+        updateTitle(primaryStage);
 
-        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(800), event -> {
-            stepSimulation();
-            renderGrid();
-        }));
-        timeline.setCycleCount(6); 
-        timeline.play();
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.SPACE) {
+                stepSimulation();
+                currentStep++;
+                renderGrid();
+                updateTitle(primaryStage);
+            }
+        });
 
-        primaryStage.setTitle("3D Conway Cubes Simulation (Drag to Rotate)");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+
+    private void updateTitle(Stage stage) {
+        stage.setTitle(String.format(
+            "Conway Cubes",
+            currentStep, sizeX, sizeY, sizeZ
+        ));
     }
 
     private void renderGrid() {
         cellsGroup.getChildren().clear();
 
+        int maxDim = Math.max(sizeX, Math.max(sizeY, sizeZ));
+        camera.setTranslateZ(-maxDim * SPACING * 2.2);
+
         PhongMaterial aliveMaterial = new PhongMaterial(Color.CORNFLOWERBLUE);
         aliveMaterial.setSpecularColor(Color.WHITE);
 
-        double offset = (gridSize - 1) * SPACING / 2.0;
+        double offsetX = (sizeX - 1) * SPACING / 2.0;
+        double offsetY = (sizeY - 1) * SPACING / 2.0;
+        double offsetZ = (sizeZ - 1) * SPACING / 2.0;
 
-        for (int x = 0; x < gridSize; x++) {
-            for (int y = 0; y < gridSize; y++) {
-                for (int z = 0; z < gridSize; z++) {
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                for (int z = 0; z < sizeZ; z++) {
                     if (grid[x][y][z]) {
                         Box cube = new Box(CELL_SIZE, CELL_SIZE, CELL_SIZE);
                         cube.setMaterial(aliveMaterial);
-                        cube.setTranslateX(x * SPACING - offset);
-                        cube.setTranslateY(y * SPACING - offset);
-                        cube.setTranslateZ(z * SPACING - offset);
+                        cube.setTranslateX(x * SPACING - offsetX);
+                        cube.setTranslateY(y * SPACING - offsetY);
+                        cube.setTranslateZ(z * SPACING - offsetZ);
                         cellsGroup.getChildren().add(cube);
                     }
                 }
@@ -110,16 +126,65 @@ public class Main extends Application {
     }
 
 
+    public static void expandIfNeeded() {
+        boolean growNegX = false, growPosX = false;
+        boolean growNegY = false, growPosY = false;
+        boolean growNegZ = false, growPosZ = false;
+
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                for (int z = 0; z < sizeZ; z++) {
+                    if (grid[x][y][z]) {
+                        if (x == 0) growNegX = true;
+                        if (x == sizeX - 1) growPosX = true;
+                        if (y == 0) growNegY = true;
+                        if (y == sizeY - 1) growPosY = true;
+                        if (z == 0) growNegZ = true;
+                        if (z == sizeZ - 1) growPosZ = true;
+                    }
+                }
+            }
+        }
+
+        if (!growNegX && !growPosX && !growNegY && !growPosY && !growNegZ && !growPosZ) {
+            return;
+        }
+
+        int newSizeX = sizeX + (growNegX ? 1 : 0) + (growPosX ? 1 : 0);
+        int newSizeY = sizeY + (growNegY ? 1 : 0) + (growPosY ? 1 : 0);
+        int newSizeZ = sizeZ + (growNegZ ? 1 : 0) + (growPosZ ? 1 : 0);
+
+        int shiftX = growNegX ? 1 : 0;
+        int shiftY = growNegY ? 1 : 0;
+        int shiftZ = growNegZ ? 1 : 0;
+
+        boolean[][][] expanded = new boolean[newSizeX][newSizeY][newSizeZ];
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                for (int z = 0; z < sizeZ; z++) {
+                    expanded[x + shiftX][y + shiftY][z + shiftZ] = grid[x][y][z];
+                }
+            }
+        }
+
+        grid = expanded;
+        sizeX = newSizeX;
+        sizeY = newSizeY;
+        sizeZ = newSizeZ;
+    }
+
     public static void stepSimulation() {
-        nextGrid = new boolean[gridSize][gridSize][gridSize];
+        expandIfNeeded();
+
+        nextGrid = new boolean[sizeX][sizeY][sizeZ];
         updateAllCells();
         grid = nextGrid;
     }
 
     public static void updateAllCells() {
-        for (int x = 0; x < gridSize; x++) {
-            for (int y = 0; y < gridSize; y++) {
-                for (int z = 0; z < gridSize; z++) {
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                for (int z = 0; z < sizeZ; z++) {
                     updateCell(x, y, z);
                 }
             }
@@ -127,7 +192,7 @@ public class Main extends Application {
     }
 
     public static void updateCell(int x, int y, int z) {
-        if (x < 0 || x >= gridSize || y < 0 || y >= gridSize || z < 0 || z >= gridSize) {
+        if (x < 0 || x >= sizeX || y < 0 || y >= sizeY || z < 0 || z >= sizeZ) {
             throw new IllegalArgumentException("Coordinates out of bounds");
         }
         int aliveNeighbors = countAliveNeighbors(x, y, z);
@@ -147,7 +212,7 @@ public class Main extends Application {
                     int nx = x + dx;
                     int ny = y + dy;
                     int nz = z + dz;
-                    if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize && nz >= 0 && nz < gridSize) {
+                    if (nx >= 0 && nx < sizeX && ny >= 0 && ny < sizeY && nz >= 0 && nz < sizeZ) {
                         if (grid[nx][ny][nz]) {
                             count++;
                         }
